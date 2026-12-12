@@ -1,0 +1,26 @@
+name: diagnostico-x11
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Diagnóstico estático
+        run: bash diag.sh
+      - name: Intento de compilación (no bloquea)
+        continue-on-error: true
+        run: bash build.sh
+      - name: Subir informe
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostico-x11
+          path: report.txt
